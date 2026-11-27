@@ -5,6 +5,10 @@ variable "artifact_bucket" { type = string }
 variable "cluster_account_id" { type = string }
 variable "node_account_id" { type = string }
 variable "gpu_platform_id" { type = string }
+variable "create_cloud_log_group" {
+  type    = bool
+  default = true
+}
 variable "gpu_nodes" {
   type    = number
   default = 0

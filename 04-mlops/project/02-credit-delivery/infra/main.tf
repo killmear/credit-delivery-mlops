@@ -36,10 +36,16 @@ module "kubernetes" {
 }
 
 module "monitoring" {
+  count     = var.create_cloud_log_group ? 1 : 0
   source    = "./modules/monitoring"
   folder_id = var.folder_id
 }
 
+moved {
+  from = module.monitoring
+  to   = module.monitoring[0]
+}
+
 output "cluster_id" { value = module.kubernetes.id }
 output "artifact_bucket" { value = module.storage.bucket }
-output "log_group_id" { value = module.monitoring.log_group_id }
+output "log_group_id" { value = one(module.monitoring[*].log_group_id) }
