@@ -43,14 +43,14 @@ jobs:
           echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
           docker tag "$(docker compose images -q scoring-backend)" "$prefix-backend:$GITHUB_SHA"
           docker tag "$(docker compose images -q frontend)" "$prefix-frontend:$GITHUB_SHA"
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.images.outputs.prefix }}-backend:${{ github.sha }}
           scanners: vuln
           severity: HIGH,CRITICAL
           exit-code: "1"
           ignore-unfixed: true
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.images.outputs.prefix }}-frontend:${{ github.sha }}
           scanners: vuln
