@@ -18,8 +18,9 @@ module "vpc" {
 }
 
 module "storage" {
-  source = "./modules/storage"
-  bucket = var.artifact_bucket
+  source    = "./modules/storage"
+  bucket    = var.artifact_bucket
+  folder_id = var.folder_id
 }
 
 module "kubernetes" {
