@@ -1,0 +1,119 @@
+{
+  "cpu": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+  "torch": "2.14.0+cu132",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "results": [
+    {
+      "runtime": "torch_cpu",
+      "batch": 1,
+      "p50_ms": 0.020400009816512465,
+      "p95_ms": 0.025824992917478074,
+      "rows_per_second": 47226.61676376986
+    },
+    {
+      "runtime": "onnx_cpu_v1",
+      "batch": 1,
+      "p50_ms": 0.008100003469735384,
+      "p95_ms": 0.008800008799880743,
+      "rows_per_second": 113013.5032364176
+    },
+    {
+      "runtime": "onnx_cpu_v2",
+      "batch": 1,
+      "p50_ms": 0.0109999964479357,
+      "p95_ms": 0.01170000177808106,
+      "rows_per_second": 89637.86098329778
+    },
+    {
+      "runtime": "torch_cuda_host_to_host",
+      "batch": 1,
+      "p50_ms": 0.17574999947100878,
+      "p95_ms": 0.3043100063223387,
+      "rows_per_second": 4933.435619959471
+    },
+    {
+      "runtime": "torch_cpu",
+      "batch": 32,
+      "p50_ms": 0.023600005079060793,
+      "p95_ms": 0.02556500476202925,
+      "rows_per_second": 1309462.8982406212
+    },
+    {
+      "runtime": "onnx_cpu_v1",
+      "batch": 32,
+      "p50_ms": 0.011999989510513842,
+      "p95_ms": 0.01239999255631119,
+      "rows_per_second": 2661343.973148957
+    },
+    {
+      "runtime": "onnx_cpu_v2",
+      "batch": 32,
+      "p50_ms": 0.014500008546747267,
+      "p95_ms": 0.014899997768225148,
+      "rows_per_second": 2179762.319854375
+    },
+    {
+      "runtime": "torch_cuda_host_to_host",
+      "batch": 32,
+      "p50_ms": 0.18249999993713573,
+      "p95_ms": 0.2837400024873203,
+      "rows_per_second": 166370.7518911075
+    },
+    {
+      "runtime": "torch_cpu",
+      "batch": 128,
+      "p50_ms": 0.031400006264448166,
+      "p95_ms": 0.06910500233061612,
+      "rows_per_second": 3502243.6537532597
+    },
+    {
+      "runtime": "onnx_cpu_v1",
+      "batch": 128,
+      "p50_ms": 0.023200002033263445,
+      "p95_ms": 0.06460499716922641,
+      "rows_per_second": 4239744.31575909
+    },
+    {
+      "runtime": "onnx_cpu_v2",
+      "batch": 128,
+      "p50_ms": 0.025200002710334957,
+      "p95_ms": 0.028099995688535273,
+      "rows_per_second": 4970970.369697798
+    },
+    {
+      "runtime": "torch_cuda_host_to_host",
+      "batch": 128,
+      "p50_ms": 0.17979999392991886,
+      "p95_ms": 0.3582600009394807,
+      "rows_per_second": 631204.1693881078
+    },
+    {
+      "runtime": "torch_cpu",
+      "batch": 1024,
+      "p50_ms": 0.10130000009667128,
+      "p95_ms": 0.12615001105586987,
+      "rows_per_second": 8938898.614996089
+    },
+    {
+      "runtime": "onnx_cpu_v1",
+      "batch": 1024,
+      "p50_ms": 0.12959999730810523,
+      "p95_ms": 0.1401550049195066,
+      "rows_per_second": 7703650.202469324
+    },
+    {
+      "runtime": "onnx_cpu_v2",
+      "batch": 1024,
+      "p50_ms": 0.12114999844925478,
+      "p95_ms": 0.1353750041744196,
+      "rows_per_second": 6879894.12936355
+    },
+    {
+      "runtime": "torch_cuda_host_to_host",
+      "batch": 1024,
+      "p50_ms": 0.18840000848285854,
+      "p95_ms": 0.287615005072439,
+      "rows_per_second": 5253693.365885541
+    }
+  ]
+}

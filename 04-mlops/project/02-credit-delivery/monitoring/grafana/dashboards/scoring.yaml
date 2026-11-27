@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Credit scoring
+    type: file
+    options:
+      path: /dashboards

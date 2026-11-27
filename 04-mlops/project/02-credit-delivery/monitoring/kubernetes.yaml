@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: credit-scoring
+  namespace: monitoring
+  labels: {release: monitoring}
+spec:
+  namespaceSelector: {matchNames: [credit-staging, credit-production]}
+  selector: {matchLabels: {app: scoring-backend}}
+  endpoints:
+    - {port: http, path: /metrics, interval: 15s}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: credit-scoring
+  namespace: monitoring
+  labels: {release: monitoring}
+spec:
+  groups:
+    - name: credit-scoring
+      rules:
+        - alert: ScoringErrors
+          expr: sum by (namespace) (rate(scoring_predictions_total{status="error"}[5m])) > 0.1
+          for: 5m
+          labels: {severity: warning}
+          annotations: {summary: "Credit scoring error rate is high"}
+        - alert: ScoringLatency
+          expr: histogram_quantile(0.95, sum by (namespace, le) (rate(scoring_inference_seconds_bucket[5m]))) > 0.25
+          for: 5m
+          labels: {severity: warning}
+          annotations: {summary: "Credit scoring p95 exceeds 250 ms"}

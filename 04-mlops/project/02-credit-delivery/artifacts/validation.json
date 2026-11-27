@@ -1,0 +1,47 @@
+{
+  "pytorch": {
+    "roc_auc": 0.7695660152899395,
+    "average_precision": 0.5387770957274164
+  },
+  "onnx": {
+    "roc_auc": 0.7695660152899395,
+    "average_precision": 0.5387770957274164
+  },
+  "quantized": {
+    "roc_auc": 0.765831095951006,
+    "average_precision": 0.5344916996779275
+  },
+  "onnx_max_abs_error": 1.1920928955078125e-07,
+  "int8_max_abs_error": 0.13371649384498596,
+  "sizes_bytes": {
+    "v1.onnx": 15031,
+    "v2.onnx": 9128
+  },
+  "split_sizes": {
+    "train": 19200,
+    "valid": 4800,
+    "test": 6000
+  },
+  "validation_roc_auc": 0.7644020186631117,
+  "feature_order": [
+    "LIMIT_BAL",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6"
+  ]
+}

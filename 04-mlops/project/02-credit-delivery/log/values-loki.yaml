@@ -1,0 +1,36 @@
+deploymentMode: SingleBinary
+loki:
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+  rulerConfig:
+    alertmanager_url: http://monitoring-kube-prometheus-alertmanager.monitoring.svc:9093
+    storage:
+      type: local
+      local:
+        directory: /rules
+  schemaConfig:
+    configs:
+      - from: "2026-01-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index: {prefix: index_, period: 24h}
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 10Gi
+read: {replicas: 0}
+write: {replicas: 0}
+backend: {replicas: 0}
+chunksCache: {enabled: false}
+resultsCache: {enabled: false}
+sidecar:
+  rules:
+    enabled: true
+    label: loki_rule
+    labelValue: "true"
+    folder: /rules/fake

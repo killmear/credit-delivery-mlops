@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: scoring-backend
+  labels: {app: scoring-backend}
+spec:
+  selector: {app: scoring-backend}
+  ports: [{name: http, port: 8000, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: scoring-frontend}
+spec:
+  selector: {app: scoring-frontend}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: scoring}
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [scoring.example.invalid]
+      secretName: scoring-tls
+  rules:
+    - host: scoring.example.invalid
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: scoring-frontend, port: {number: 80}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: backend-ingress}
+spec:
+  podSelector: {matchLabels: {app: scoring-backend}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: scoring-frontend}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}
+      ports: [{protocol: TCP, port: 8000}]
+  egress: []

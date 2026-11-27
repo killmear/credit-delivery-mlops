@@ -1,0 +1,11 @@
+.git
+data
+tests
+reports
+infra
+k8s
+__pycache__
+**/__pycache__
+.dvc
+artifacts/incoming
+artifacts/pytorch.pt

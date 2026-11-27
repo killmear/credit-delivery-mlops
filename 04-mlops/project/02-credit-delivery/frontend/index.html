@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демонстрация кредитного скоринга</title>
+<style>
+body { font: 1rem system-ui; padding: 2rem; max-width: 45rem; margin: auto; color: #182233; background: #f5f7fa; }
+textarea, input, button { display: block; margin: .5rem 0 1rem; padding: .6rem; font: inherit; }
+textarea { width: min(95%, 45rem); min-height: 7rem; }
+button { color: white; background: #254a81; border: 0; border-radius: .25rem; cursor: pointer; }
+</style>
+<h1>Кредитный скоринг</h1>
+<p>Учебная демонстрация вероятности просрочки.</p>
+<form>
+    <label>Идентификатор для распределения A/B
+        <input id="key" value="demo-001" required maxlength="128">
+    </label>
+    <label>19 признаков. Лимит, 6 статусов просрочки, 6 сумм счетов, 6 платежей
+        <textarea id="features">50000,0,0,0,0,0,0,10000,9000,8000,7000,6000,5000,1500,1500,1500,1500,1500,1500</textarea>
+    </label>
+    <button>Рассчитать</button>
+</form>
+<output aria-live="polite"></output>
+<script>
+const form = document.querySelector('form');
+const result = document.querySelector('output');
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const raw = document.querySelector('#features').value.split(',').map(value => value.trim());
+  if (raw.length !== 19 || raw.some(value => !value || !Number.isFinite(Number(value)))) {
+    result.textContent = 'Введите 19 чисел через запятую.';
+    return;
+  }
+  result.textContent = 'Выполняется расчёт…';
+  try {
+    const response = await fetch('/api/predict', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({assignment_id: document.querySelector('#key').value, features: raw.map(Number)})});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    result.textContent = 'Вероятность просрочки: ' + (100 * data.probability).toFixed(1) +
+      '%. Версия модели: ' + data.model_version + '.';
+  } catch (error) {
+    result.textContent = 'Расчёт недоступен. ' + error.message;
+  }
+});
+</script>
+</html>

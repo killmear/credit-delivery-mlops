@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.env
+data/
+incoming/
+artifacts/incoming/
+infra/.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+*.tfvars.json
+backend.local.hcl

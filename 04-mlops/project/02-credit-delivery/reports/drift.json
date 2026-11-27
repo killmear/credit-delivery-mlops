@@ -1,0 +1,11 @@
+{
+  "data_drift_share": 0.0,
+  "data_drift": false,
+  "labels_available": true,
+  "performance_decay": false,
+  "conditional_drift": false,
+  "reference_auc": 0.7695660152899395,
+  "current_auc": 0.7695660152899395,
+  "comparable_score_bands": 5,
+  "retrain_needed": false
+}

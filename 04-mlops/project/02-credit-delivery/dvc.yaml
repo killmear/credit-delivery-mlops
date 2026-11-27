@@ -1,0 +1,25 @@
+stages:
+  data:
+    cmd: python -m scoring.data
+    deps:
+      - scoring/data.py
+    outs:
+      - data/credit.xls
+      - data/train.csv
+      - data/valid.csv
+      - data/test.csv
+  train:
+    cmd: python -m scoring.train
+    deps:
+      - data/train.csv
+      - data/valid.csv
+      - data/test.csv
+      - scoring/data.py
+      - scoring/train.py
+    outs:
+      - artifacts/pytorch.pt
+      - artifacts/v1.onnx
+      - artifacts/v2.onnx
+    metrics:
+      - artifacts/validation.json:
+          cache: false

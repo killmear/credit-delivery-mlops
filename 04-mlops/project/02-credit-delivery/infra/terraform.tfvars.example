@@ -1,0 +1,8 @@
+folder_id          = "FOLDER_ID"
+zone               = "ru-central1-a"
+admin_cidr         = "192.0.2.10/32"
+artifact_bucket    = "GLOBALLY_UNIQUE_ARTIFACT_BUCKET"
+cluster_account_id = "CLUSTER_SERVICE_ACCOUNT_ID"
+node_account_id    = "NODE_SERVICE_ACCOUNT_ID"
+gpu_platform_id    = "SUPPORTED_GPU_PLATFORM_ID"
+gpu_nodes          = 0

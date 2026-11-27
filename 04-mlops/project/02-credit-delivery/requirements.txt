@@ -1,0 +1,11 @@
+-r requirements-api.txt
+torch
+onnx==1.23.2
+pandas==2.3.3
+scikit-learn
+xlrd==2.0.2
+evidently==0.7.23
+dvc==3.67.1
+pytest
+httpx
+pyyaml

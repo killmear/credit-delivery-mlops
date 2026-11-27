@@ -1,0 +1,66 @@
+schema: '2.0'
+stages:
+  data:
+    cmd: python -m scoring.data
+    deps:
+    - path: scoring/data.py
+      hash: md5
+      md5: 135e946e57e500406bb3ba95b6124499
+      size: 2177
+    outs:
+    - path: data/credit.xls
+      hash: md5
+      md5: 25a64500f543274fd6c9db905bfeb968
+      size: 5539328
+    - path: data/test.csv
+      hash: md5
+      md5: 80a1c26471a20afa6942063c69fade6c
+      size: 525832
+    - path: data/train.csv
+      hash: md5
+      md5: bad124474b321c439c1a7ab43dd558e9
+      size: 1680405
+    - path: data/valid.csv
+      hash: md5
+      md5: 5b5eb8c1eb5585fd7ec622b63b7475a2
+      size: 421327
+  train:
+    cmd: python -m scoring.train
+    deps:
+    - path: data/test.csv
+      hash: md5
+      md5: 80a1c26471a20afa6942063c69fade6c
+      size: 525832
+    - path: data/train.csv
+      hash: md5
+      md5: bad124474b321c439c1a7ab43dd558e9
+      size: 1680405
+    - path: data/valid.csv
+      hash: md5
+      md5: 5b5eb8c1eb5585fd7ec622b63b7475a2
+      size: 421327
+    - path: scoring/data.py
+      hash: md5
+      md5: 135e946e57e500406bb3ba95b6124499
+      size: 2177
+    - path: scoring/train.py
+      hash: md5
+      md5: bda760d3d9e0ee92f927ad88e5a95b90
+      size: 5028
+    outs:
+    - path: artifacts/pytorch.pt
+      hash: md5
+      md5: c7946297a5d9a4f29042961b66d5e750
+      size: 16781
+    - path: artifacts/v1.onnx
+      hash: md5
+      md5: c31830a3346cbe24a771b05685960f47
+      size: 15031
+    - path: artifacts/v2.onnx
+      hash: md5
+      md5: 5dab95bdd3e15353bc6a7f3b03971c40
+      size: 9128
+    - path: artifacts/validation.json
+      hash: md5
+      md5: af576103c14c6f19bb5c83e22dc4a45c
+      size: 944

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scoring-log-rules
+  namespace: monitoring
+  labels: {loki_rule: "true"}
+data:
+  scoring.yaml: |
+    groups:
+      - name: credit-logs
+        rules:
+          - alert: ScoringLogErrors
+            expr: 'sum(count_over_time({namespace=~"credit-(staging|production)"} | json | event="score" | status="error" [5m])) >= 5'
+            for: 2m
+            labels: {severity: warning}
+            annotations: {summary: "Repeated inference errors in scoring logs"}

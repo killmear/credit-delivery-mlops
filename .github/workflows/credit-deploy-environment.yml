@@ -1,0 +1,45 @@
+name: Deploy scoring
+on:
+  workflow_call:
+    inputs:
+      environment: {required: true, type: string}
+      prefix: {required: true, type: string}
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-and-monitor:
+    runs-on: [self-hosted, linux, credit-deploy]
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: credit-delivery-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      NS: credit-${{ inputs.environment }}
+      PREFIX: ${{ inputs.prefix }}
+      SCORING_HOST: ${{ vars.SCORING_HOST }}
+      KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy immutable image versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SCORING_HOST" && test -n "$KUBE_CONFIG_B64"
+          case "$SCORING_HOST" in *[!a-zA-Z0-9.-]*) exit 1 ;; esac
+          export KUBECONFIG="$RUNNER_TEMP/credit-kubeconfig"
+          umask 077
+          echo "$KUBE_CONFIG_B64" | base64 -d > "$KUBECONFIG"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          cd "$GITHUB_WORKSPACE/04-mlops/project/02-credit-delivery/k8s"
+          kubectl -n "$NS" kustomize . |
+            sed -e "s|image: scoring-backend$|image: $PREFIX-backend:$GITHUB_SHA|"                 -e "s|image: scoring-frontend$|image: $PREFIX-frontend:$GITHUB_SHA|"                 -e "s|scoring.example.invalid|$SCORING_HOST|g" |
+            kubectl -n "$NS" apply -f -
+          kubectl -n "$NS" rollout status deployment/scoring-backend --timeout=180s
+          kubectl -n "$NS" rollout status deployment/scoring-frontend --timeout=180s
+      - name: Monitor deployed route
+        shell: bash
+        run: |
+          curl --fail --retry 12 --retry-all-errors "https://$SCORING_HOST/"
+          curl --fail --retry 12 --retry-all-errors "https://$SCORING_HOST/api/predict"             -H 'Content-Type: application/json'             -d '{"assignment_id":"pipeline-smoke","features":[50000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}'

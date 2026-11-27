@@ -1,0 +1,89 @@
+name: Credit delivery
+on:
+  pull_request:
+    paths: ["04-mlops/project/02-credit-delivery/**", ".github/workflows/credit-delivery.yml", ".github/workflows/credit-deploy-environment.yml"]
+  push:
+    branches: [main]
+    paths: ["04-mlops/project/02-credit-delivery/**", ".github/workflows/credit-delivery.yml", ".github/workflows/credit-deploy-environment.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROJECT: 04-mlops/project/02-credit-delivery
+
+jobs:
+  build-test-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        working-directory: 04-mlops/project/02-credit-delivery
+    outputs:
+      prefix: ${{ steps.images.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
+      - run: dvc repro && python -m scoring.benchmark && python -m pytest -q
+      - run: python -m scoring.drift --current data/test.csv
+      - run: docker compose build scoring-backend frontend
+      - run: |
+          docker compose up -d scoring-backend frontend
+          curl --fail --retry 15 --retry-all-errors http://127.0.0.1:8019/healthz
+          curl --fail http://127.0.0.1:8089
+      - name: Image names
+        id: images
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}-credit"
+          echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
+          docker tag "$(docker compose images -q scoring-backend)" "$prefix-backend:$GITHUB_SHA"
+          docker tag "$(docker compose images -q frontend)" "$prefix-frontend:$GITHUB_SHA"
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ steps.images.outputs.prefix }}-backend:${{ github.sha }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ steps.images.outputs.prefix }}-frontend:${{ github.sha }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+      - if: github.event_name != 'pull_request'
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$PREFIX-backend:$GITHUB_SHA"
+          docker push "$PREFIX-frontend:$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREFIX: ${{ steps.images.outputs.prefix }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: credit-model-benchmark
+          path: ${{ env.PROJECT }}/artifacts/*.json
+
+  staging:
+    if: github.event_name != 'pull_request' && vars.CREDIT_DEPLOY_ENABLED == 'true'
+    needs: build-test-scan
+    uses: ./.github/workflows/credit-deploy-environment.yml
+    with:
+      environment: staging
+      prefix: ${{ needs.build-test-scan.outputs.prefix }}
+    secrets: inherit
+
+  production:
+    if: github.event_name != 'pull_request' && vars.CREDIT_DEPLOY_ENABLED == 'true'
+    needs: [build-test-scan, staging]
+    uses: ./.github/workflows/credit-deploy-environment.yml
+    with:
+      environment: production
+      prefix: ${{ needs.build-test-scan.outputs.prefix }}
+    secrets: inherit

@@ -1,0 +1,10 @@
+FROM apache/airflow:3.3.1-python3.11
+USER root
+RUN mkdir -p /app/retraining && chown airflow:root /app/retraining
+USER airflow
+WORKDIR /app
+COPY requirements.txt requirements-api.txt ./
+RUN python -m venv /opt/airflow/scoring && /opt/airflow/scoring/bin/pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && /opt/airflow/scoring/bin/pip install --no-cache-dir -r requirements.txt
+ENV SCORING_PYTHON=/opt/airflow/scoring/bin/python CREDIT_WORKSPACE=/app
+COPY scoring scoring
+COPY airflow/dags/credit_retraining.py /opt/airflow/dags/

@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: scoring-backend}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: scoring-backend}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: scoring-backend}
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector: {accelerator: cpu}
+      containers:
+        - name: backend
+          image: scoring-backend
+          ports: [{name: http, containerPort: 8000}]
+          envFrom: [{configMapRef: {name: scoring-settings}}]
+          readinessProbe: {httpGet: {path: /healthz, port: http}}
+          livenessProbe: {httpGet: {path: /healthz, port: http}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: scoring-backend}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: scoring-backend}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: scoring-frontend}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: scoring-frontend}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: scoring-frontend}
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector: {accelerator: cpu}
+      containers:
+        - name: frontend
+          image: scoring-frontend
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /, port: http}}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
