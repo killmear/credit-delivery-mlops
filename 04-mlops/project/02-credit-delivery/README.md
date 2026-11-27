@@ -41,7 +41,7 @@ terraform -chdir=infra init -backend-config=backend.local.hcl
 terraform -chdir=infra plan
 ```
 
-Для релиза нужны пространства имён `credit-staging`, `credit-production`, контроллер Ingress с классом `nginx`, TLS Secret `scoring-tls` для каждого домена и доступ к образам GHCR. В GitHub в окружениях staging и production задаются `SCORING_HOST` и `KUBE_CONFIG_B64`. Развёртывание включается переменной `CREDIT_DEPLOY_ENABLED`. Self-hosted runner с меткой `credit-deploy` должен иметь разрешённый сетевой маршрут к API кластера. Workflow собирает и проверяет образы, сканирует зависимости и запускает релиз с HTTP-проверками после rolling update.
+Для релиза нужны пространства имён `credit-staging`, `credit-production` и доступ к образам GHCR. Развёртывание из ветки `main` включается переменной `CREDIT_DEPLOY_ENABLED`. Self-hosted runner с меткой `credit-deploy` должен иметь доступ к API кластера. Внутри Kubernetes для этого можно использовать ServiceAccount с правами в двух пространствах имён. Для внешнего раннера задаётся секрет `KUBE_CONFIG_B64`. Без переменной `SCORING_HOST` HTTP-проверки идут через внутренний Service. Для внешнего HTTPS укажите `SCORING_HOST`, установите контроллер Ingress класса `nginx` и подготовьте TLS Secret `scoring-tls` для каждого домена.
 
 Для установки облачного мониторинга используется `bash monitoring/install.sh`. Скрипт устанавливает метрики приложения и инфраструктуры, Grafana, сбор журналов и алерты. Если API Yandex Cloud Logging недоступен, задайте `create_cloud_log_group = false` в Terraform. Сбор журналов через Alloy и Loki работает внутри Kubernetes. Получатель уведомлений настраивается в Alertmanager для используемого окружения. Процедуры проверки и реагирования описаны в [runbook](./RUNBOOK.md).
 

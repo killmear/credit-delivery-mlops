@@ -71,7 +71,7 @@ jobs:
           path: ${{ env.PROJECT }}/artifacts/*.json
 
   staging:
-    if: github.event_name != 'pull_request' && vars.CREDIT_DEPLOY_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CREDIT_DEPLOY_ENABLED == 'true'
     needs: build-test-scan
     uses: ./.github/workflows/credit-deploy-environment.yml
     with:
@@ -80,7 +80,7 @@ jobs:
     secrets: inherit
 
   production:
-    if: github.event_name != 'pull_request' && vars.CREDIT_DEPLOY_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CREDIT_DEPLOY_ENABLED == 'true'
     needs: [build-test-scan, staging]
     uses: ./.github/workflows/credit-deploy-environment.yml
     with:
