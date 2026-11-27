@@ -1,8 +1,9 @@
-FROM nginxinc/nginx-unprivileged:stable-alpine AS base
-USER root
-RUN apk upgrade --no-cache
-USER 101
-COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+FROM alpine:3.24 AS base
+RUN apk upgrade --no-cache \
+    && apk add --no-cache nginx
+COPY frontend/nginx.conf /etc/nginx/nginx.conf
 COPY frontend/index.html /usr/share/nginx/html/index.html
 FROM base AS frontend
+USER 101
 EXPOSE 8080
+CMD ["nginx", "-g", "daemon off;"]
