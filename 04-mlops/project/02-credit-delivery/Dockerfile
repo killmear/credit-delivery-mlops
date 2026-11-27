@@ -4,6 +4,10 @@ COPY requirements-api.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements-api.txt
 
 FROM python:3.11-slim AS backend
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y pip setuptools wheel
 COPY --from=dependencies /install /usr/local
 WORKDIR /app
 COPY scoring scoring
