@@ -68,7 +68,7 @@ resource "yandex_kubernetes_node_group" "gpu" {
       gpus   = 1
     }
     gpu_settings { gpu_environment = "runc_drivers_cuda" }
-    boot_disk { size = 100 }
+    boot_disk { size = 80 }
   }
   scale_policy {
     fixed_scale { size = 1 }

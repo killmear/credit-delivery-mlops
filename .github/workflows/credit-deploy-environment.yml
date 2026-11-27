@@ -11,6 +11,7 @@ permissions:
 jobs:
   deploy-and-monitor:
     runs-on: [self-hosted, linux, credit-deploy]
+    timeout-minutes: 10
     environment: ${{ inputs.environment }}
     concurrency:
       group: credit-delivery-${{ inputs.environment }}
@@ -22,7 +23,7 @@ jobs:
       KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy immutable image versions
+      - name: Deploy images for this commit
         shell: bash
         run: |
           set -euo pipefail
@@ -35,7 +36,7 @@ jobs:
           else
             test -r /var/run/secrets/kubernetes.io/serviceaccount/token
           fi
-          ingress_host="${SCORING_HOST:-scoring.example.invalid}"
+          ingress_host="${SCORING_HOST:-$NS.scoring.example.invalid}"
           cd "$GITHUB_WORKSPACE/04-mlops/project/02-credit-delivery/k8s"
           kubectl -n "$NS" kustomize . |
             sed -e "s|image: scoring-backend$|image: $PREFIX-backend:$GITHUB_SHA|" \
@@ -53,7 +54,9 @@ jobs:
           else
             base_url="http://scoring-frontend.$NS.svc.cluster.local"
           fi
-          curl --fail --retry 12 --retry-all-errors "$base_url/" > /dev/null
-          curl --fail --retry 12 --retry-all-errors "$base_url/api/predict" \
+          options=(--fail --silent --show-error --connect-timeout 5 --max-time 15
+                   --retry 10 --retry-all-errors --retry-max-time 120)
+          curl "${options[@]}" "$base_url/" > /dev/null
+          curl "${options[@]}" "$base_url/api/predict" \
             -H 'Content-Type: application/json' \
             -d '{"assignment_id":"pipeline-smoke","features":[50000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}'
